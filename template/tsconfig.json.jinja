@@ -1,0 +1,27 @@
+{
+{%- if use_svelte %}
+  "extends": ["$app/tsconfig", "./tsconfig.base.json"],
+{%- else %}
+  "extends": "./tsconfig.base.json",
+{%- endif %}
+  "compilerOptions": {
+{%- if use_svelte %}
+    "types": ["$app/types"],
+{%- endif %}
+    "paths": {
+      "#lib/*": ["./src/lib/*"]
+    }
+  },
+{%- if use_svelte %}
+  "include": [
+    "src",
+    "vite.config.ts",
+    "oxlint.base.config.ts",
+    "oxlint.config.ts",
+    "oxfmt.base.config.ts",
+    "oxfmt.config.ts"
+  ]
+{%- else %}
+  "include": ["src", "oxlint.base.config.ts", "oxlint.config.ts", "oxfmt.base.config.ts", "oxfmt.config.ts"]
+{%- endif %}
+}

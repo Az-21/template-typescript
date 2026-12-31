@@ -1,0 +1,8 @@
+import { defineConfig } from "oxlint";
+
+import baseConfig from "./oxlint.base.config.ts";
+
+export default defineConfig({
+  extends: [baseConfig],
+  // Add project-specific rules and overrides here.
+});

@@ -1,0 +1,17 @@
+import { defineConfig } from "oxfmt";
+
+export default defineConfig({
+  ignorePatterns: [".copier-answers*.yml"],
+  printWidth: 120,
+  semi: true,
+  singleQuote: false,
+  sortImports: true,
+  sortPackageJson: true,
+  sortTailwindcss: true,
+{%- if use_svelte %}
+  svelte: true,
+{%- endif %}
+  tabWidth: 2,
+  trailingComma: "all",
+  useTabs: false,
+});

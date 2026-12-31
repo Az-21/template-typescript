@@ -1,0 +1,16 @@
+_subdirectory: template
+_templates_suffix: .jinja
+_skip_if_exists:
+  - oxlint.config.ts
+  - oxfmt.config.ts
+  - tsconfig.json
+
+node_version:
+  type: str
+  default: "26"
+  help: Node.js major version pinned in .nvmrc and mise.toml (and recommended for package.json engines).
+
+use_svelte:
+  type: bool
+  default: true
+  help: Include SvelteKit, Svelte 5, and tsconfig.svelte.json configuration and rules.
