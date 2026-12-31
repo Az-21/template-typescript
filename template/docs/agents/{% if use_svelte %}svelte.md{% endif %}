@@ -1,0 +1,32 @@
+# Svelte Guide
+
+Linting forbids `svelte/store`, `svelte/legacy`, `$app/stores`, and `createEventDispatcher`. This document covers what tools cannot check.
+
+## Modern Svelte and SvelteKit
+
+- Prefer `{@attach}` attachments over `use:` actions for DOM element lifecycle hooks.
+- Conditional and composed `class` attributes SHOULD use `class={[...]}` arrays or objects rather than string interpolation.
+- Values computed from state MUST use `$derived`. `$effect` is reserved for synchronizing with external systems such as DOM APIs, timers, and storage, and MUST NOT copy one piece of state into another.
+- `$props()` MUST be typed with an explicit props type. `$bindable` SHOULD be used only when both parent and child write the value; otherwise pass a callback prop so data flows in one direction.
+- Pass reactive `$state` through `$state.snapshot` before cloning, serializing, or posting it, because Svelte state is a proxy.
+- Prefer state owned by one component and passed down through props over shared mutable module `$state` or context unless prop threading is unreasonably complex. Module-level mutable state is shared across every SSR request and MUST NOT hold per-user data.
+- Modules MUST NOT run side effects at import time because SvelteKit evaluates modules during SSR and prerendering. Keep browser-only work inside `$effect`, event handlers, or a `browser` check from `$app/environment`.
+
+## Component Layout and Styling
+
+- Shared single-file components MUST live as flat `src/lib/components/<name>.svelte` files. Use a subdirectory `src/lib/components/<name>/` only when a component has private sub-components, helper modules, or unit tests; it contains `<name>.svelte` plus those files, with no barrel.
+- Components used by a single route MAY live next to that route under `src/routes/`.
+- Components SHOULD render markup and wire events. Data transformation, validation, and formatting SHOULD live in plain `.ts` modules under `src/lib/` so they can be tested without a DOM. Component-level tests, when needed, also use Vitest.
+- Page and component layout MUST use Flexbox or CSS Grid rather than `absolute` or `translate` utilities. Positioned UI layers such as overlays, badges, tooltips, popovers, and focus rings MAY use `absolute` or `translate` with a short comment noting why positioning is needed.
+
+## Server and Client Boundaries
+
+- Server-only code (secrets, database access, private environment variables) MUST live in `src/lib/server/` or in `*.server.ts` and `+server.ts` files so SvelteKit rejects client imports.
+- Private environment variables MUST come from `$env/*/private` modules; only intentionally public values use the public prefix.
+- `load` functions MUST use the `fetch` they receive rather than the global one, so credentials, relative URLs, and SSR response reuse work.
+- `{@html}` MUST only render markup the code generated or sanitized, never raw user input.
+
+## Accessibility
+
+- Prefer semantic HTML elements (`<button>`, `<label>`, `<fieldset>`, `<main>`, `<nav>`, `<section>`) before reaching for ARIA; add ARIA attributes only when native HTML cannot express the control.
+- Every form input MUST have an accessible name via a `<label>` or `aria-label`, and every interactive element MUST be operable with a keyboard alone, keep a visible `:focus-visible` indicator, and maintain readable contrast against its background.

@@ -1,8 +1,15 @@
 import { defineConfig } from "oxlint";
+{%- if use_svelte %}
 
-// Rules here enforce AGENTS.md mechanically, so a guideline that lint can check lives in this file rather than in prose alone.
+import svelteConfig from "./oxlint.svelte.config.ts";
+{%- endif %}
+
+// Rules here enforce the guidelines in AGENTS.md and docs/agents mechanically, so anything lint can check lives in this file rather than in prose.
 export default defineConfig({
   plugins: ["eslint", "typescript", "unicorn", "oxc", "import", "promise", "vitest"],
+{%- if use_svelte %}
+  extends: [svelteConfig],
+{%- endif %}
   ignorePatterns: ["build/**"],
   options: {
     typeAware: true,
@@ -29,6 +36,7 @@ export default defineConfig({
 
     // Modules, files, imports, and exports.
     "unicorn/filename-case": ["error", { case: "kebabCase" }],
+    "eslint/max-lines": ["error", { max: 300, skipBlankLines: true, skipComments: true }],
     "oxc/no-barrel-file": ["error", { threshold: 0 }],
     "unicorn/prefer-export-from": "error",
     "typescript/consistent-type-exports": "error",
@@ -39,25 +47,10 @@ export default defineConfig({
     "import/no-mutable-exports": "error",
     "import/no-duplicates": "error",
     "import/no-cycle": "error",
-    "import/no-nodejs-modules": "error",
-    "import/no-unassigned-import": ["error", { allow: ["**/*.css"] }],
 {%- if use_svelte %}
-    "eslint/no-restricted-imports": [
-      "error",
-      {
-        paths: [
-          { name: "svelte/store", message: "Use Svelte 5 runes instead of svelte/store." },
-          { name: "svelte/legacy", message: "Use Svelte 5 runes instead of svelte/legacy." },
-          { name: "$app/stores", message: "Use $app/state instead of $app/stores." },
-          {
-            name: "svelte",
-            importNames: ["createEventDispatcher"],
-            message: "Use callback props instead of createEventDispatcher.",
-          },
-        ],
-      },
-    ],
+    "import/no-nodejs-modules": "error",
 {%- endif %}
+    "import/no-unassigned-import": ["error", { allow: ["**/*.css"] }],
 
     // Errors and async code.
     "typescript/only-throw-error": "error",
@@ -72,6 +65,7 @@ export default defineConfig({
     "typescript/await-thenable": "error",
     "promise/prefer-await-to-then": "error",
     "eslint/no-empty": "error",
+    "eslint/no-console": "error",
 
     // Types, mutability, and clarity.
     "typescript/no-extraneous-class": "error",
@@ -102,6 +96,7 @@ export default defineConfig({
       // Tests run in Vitest on Node, may assert freely, and are not a public API.
       files: ["**/*.test.ts"],
       rules: {
+        "eslint/max-lines": "off",
         "import/no-nodejs-modules": "off",
         "typescript/no-non-null-assertion": "off",
         "typescript/no-unsafe-type-assertion": "off",
@@ -117,9 +112,17 @@ export default defineConfig({
     },
     {
       // Tool configuration files run on Node and must default export their config.
-      files: ["*.config.ts"],
+      files: ["*.config.{ts,js,mjs,cjs}"],
       rules: {
         "import/no-default-export": "off",
+        "import/no-nodejs-modules": "off",
+      },
+    },
+    {
+      // Repository scripts run on Node and report through standard streams.
+      files: ["scripts/**"],
+      rules: {
+        "eslint/no-console": "off",
         "import/no-nodejs-modules": "off",
       },
     },

@@ -1,0 +1,23 @@
+import { defineConfig } from "oxlint";
+
+// Svelte and SvelteKit rules, composed into oxlint.base.config.ts.
+export default defineConfig({
+  plugins: ["eslint"],
+  rules: {
+    "eslint/no-restricted-imports": [
+      "error",
+      {
+        paths: [
+          { name: "svelte/store", message: "Use Svelte 5 runes instead of svelte/store." },
+          { name: "svelte/legacy", message: "Use Svelte 5 runes instead of svelte/legacy." },
+          { name: "$app/stores", message: "Use $app/state instead of $app/stores." },
+          {
+            name: "svelte",
+            importNames: ["createEventDispatcher"],
+            message: "Use callback props instead of createEventDispatcher.",
+          },
+        ],
+      },
+    ],
+  },
+});

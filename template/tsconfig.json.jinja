@@ -15,13 +15,15 @@
 {%- if use_svelte %}
   "include": [
     "src",
+    "scripts",
     "vite.config.ts",
     "oxlint.base.config.ts",
+    "oxlint.svelte.config.ts",
     "oxlint.config.ts",
     "oxfmt.base.config.ts",
     "oxfmt.config.ts"
   ]
 {%- else %}
-  "include": ["src", "oxlint.base.config.ts", "oxlint.config.ts", "oxfmt.base.config.ts", "oxfmt.config.ts"]
+  "include": ["src", "scripts", "oxlint.base.config.ts", "oxlint.config.ts", "oxfmt.base.config.ts", "oxfmt.config.ts"]
 {%- endif %}
 }

@@ -1,14 +1,26 @@
+_min_copier_version: "9.4.0"
 _subdirectory: template
 _templates_suffix: .jinja
 _skip_if_exists:
   - oxlint.config.ts
   - oxfmt.config.ts
   - tsconfig.json
+  - docs/agents/project.md
+
+_message_after_copy: |
+  Template applied. Next steps:
+    1. Add the scripts, `imports`, and devDependencies listed in the template README to package.json.
+    2. Put project-specific agent guidance in docs/agents/project.md.
+    3. Put project-specific lint, format, and compiler settings in oxlint.config.ts, oxfmt.config.ts, and tsconfig.json.
+
+_message_after_update: |
+  Template updated. Review the diff.
 
 node_version:
   type: str
   default: "26"
   help: Node.js major version pinned in .nvmrc and mise.toml (and recommended for package.json engines).
+  validator: "{% if not (node_version | regex_search('^[0-9]+$')) %}Use a major version number such as 26.{% endif %}"
 
 use_svelte:
   type: bool
