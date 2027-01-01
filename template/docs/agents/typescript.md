@@ -13,7 +13,7 @@ Linting enforces escape hatches (`any`, non-null assertions, unsafe assertions, 
 
 ## Naming
 
-- Names MUST use `camelCase` for functions and variables, `PascalCase` for types, interfaces, and components, and `SCREAMING_SNAKE_CASE` for module-level constants holding fixed domain data or limits.
+- Names MUST use `camelCase` for functions and variables, `PascalCase` for types, interfaces, components, and `as const` enum-like objects, and `SCREAMING_SNAKE_CASE` for module-level constants holding fixed domain data or limits (including companion arrays of enum-like values).
 - Schemas MUST be named `fooSchema`, with types derived from the schema (never declared separately) so validation and types cannot drift apart.
 - Function names MUST state their contract: `toFoo()` converts a representation, `fromFoo()` builds from another representation, `createFoo()` builds from parts, `parseFoo()` validates unknown input and throws, `safeParseFoo()` returns a result without throwing, and `isFoo()`, `hasFoo()`, or `canFoo()` return booleans.
 - Generic parameter names MUST be short and descriptive (`T` when obvious). Names MUST NOT use unfamiliar or letter-dropping abbreviations.
@@ -38,7 +38,19 @@ Linting enforces escape hatches (`any`, non-null assertions, unsafe assertions, 
 
 ## Domain Values and Strong Types
 
-- Code MUST NOT use unexplained numeric or string literals for domain values. Use `as const` tuples for choices and states, named constants for defaults and limits, and types derived from them. Obvious arithmetic, indexes, and syntax MAY remain literals.
+- Code MUST NOT use unexplained numeric or string literals for domain values. Because `erasableSyntaxOnly` forbids `enum`, represent choices and states with an `as const` object, derive the union type from its values, and list its members in a companion `as const` array referencing the object properties. Do not define a bare literal array and derive the union with `[number]`. Use named constants for defaults and limits. Obvious arithmetic, indexes, and syntax MAY remain literals.
+
+  ```ts
+  export const ExampleKind = {
+    Alpha: "alpha",
+    Beta: "beta",
+    Gamma: "gamma",
+  } as const;
+  export type ExampleKind = (typeof ExampleKind)[keyof typeof ExampleKind];
+
+  export const EXAMPLE_KINDS = [ExampleKind.Alpha, ExampleKind.Beta, ExampleKind.Gamma] as const;
+  ```
+
 - Lookup tables keyed by a union MUST be typed as `Record<Union, T>` so adding a variant fails to compile until every table handles it.
 - Use `undefined`, `null` (when a wire format requires an explicit empty value), or discriminated unions instead of magic sentinels such as `-1`, `""`, or `NaN`, and prefer platform types (`URL`, `Date`, `Map`) over thin wrappers.
 - Model alternatives as discriminated unions rather than objects with optional fields that are only valid in certain combinations.
