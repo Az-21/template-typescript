@@ -33,7 +33,14 @@ Linting enforces escape hatches (`any`, non-null assertions, unsafe assertions, 
 
 - Return arrays when callers need an owned collection, or generators when a sequence is large, lazy, or unbounded. Reusable utilities that only iterate their input SHOULD accept `Iterable<T>`; application code MAY accept `readonly T[]` when simpler.
 - Application APIs SHOULD accept one concrete input type rather than normalizing unions internally, and SHOULD use a string literal union or an options object instead of a positional boolean whose purpose is not obvious at the call site.
-- Simple absence whose cause needs no explanation MUST use `undefined`. Expected recoverable failures MUST return a discriminated-union result type (`{ ok: true; value: T } | { ok: false; error: E }`) defined once in the project and reused, or the safe-parse result of the project's schema library, rather than ad hoc result shapes.
+- Simple absence whose cause needs no explanation MUST use `undefined`. Expected recoverable failures MUST return a Rust-like `Result<T, E>` discriminated union defined once in the project and reused with `ok(value)` and `err(error)` constructors, or the safe-parse result of the project's schema library, rather than ad hoc result shapes.
+
+  ```ts
+  export type Ok<T> = { readonly ok: true; readonly value: T };
+  export type Err<E> = { readonly ok: false; readonly error: E };
+  export type Result<T, E> = Ok<T> | Err<E>;
+  ```
+
 - Add typed fields on an `Error` subclass when callers distinguish error kinds. Reserve `throw` for bugs, violated invariants, and documented catch boundaries, never expected user input or I/O failures. Narrow uncertain values with control flow, type guards, or schema parsing, and throw an `Error` explaining the violated invariant when narrowing fails.
 
 ## Domain Values and Strong Types
